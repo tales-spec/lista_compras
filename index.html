@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista de Compras</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #f4f4f4; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .container { background: #fff; padding: 20px; border-radius: 12px; width: 100%; max-width: 420px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    h1 { text-align: center; margin-bottom: 20px; }
+    .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+    input[type="text"] { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+    button { padding: 10px 15px; border: none; background: #28a745; color: white; border-radius: 8px; cursor: pointer; }
+    button:hover { background: #218838; }
+    ul { list-style: none; }
+    li { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #ddd; gap: 10px; }
+    .item-left { display: flex; align-items: center; gap: 10px; }
+    .checked span { text-decoration: line-through; color: #888; }
+    .remove { background: #dc3545; }
+    .remove:hover { background: #c82333; }
+    @media (max-width: 500px) { .container { margin: 10px; } }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Lista de Compras</h1>
+
+    <div class="input-group">
+      <input type="text" id="itemInput" placeholder="Digite um item...">
+      <button onclick="addItem()">Adicionar</button>
+    </div>
+
+    <ul id="shoppingList"></ul>
+  </div>
+
+  <script>
+    const input = document.getElementById('itemInput');
+    const list = document.getElementById('shoppingList');
+
+    // Carregar lista salva
+    document.addEventListener('DOMContentLoaded', loadItems);
+
+    function saveItems() {
+      const items = [];
+      document.querySelectorAll('#shoppingList li').forEach(li => {
+        items.push({
+          text: li.querySelector('span').textContent,
+          checked: li.classList.contains('checked')
+        });
+      });
+      localStorage.setItem('shoppingList', JSON.stringify(items));
+    }
+
+    function loadItems() {
+      const saved = JSON.parse(localStorage.getItem('shoppingList')) || [];
+      saved.forEach(item => createItem(item.text, item.checked));
+    }
+
+    function addItem() {
+      const value = input.value.trim();
+      if (value === '') {
+        alert('Digite um item válido!');
+        return;
+      }
+      createItem(value, false);
+      input.value = '';
+      input.focus();
+      saveItems();
+    }
+
+    function createItem(text, checked) {
+      const li = document.createElement('li');
+      if (checked) li.classList.add('checked');
+
+      const leftDiv = document.createElement('div');
+      leftDiv.classList.add('item-left');
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = checked;
+
+      checkbox.addEventListener('change', () => {
+        li.classList.toggle('checked');
+        saveItems();
+      });
+
+      const span = document.createElement('span');
+      span.textContent = text;
+
+      leftDiv.appendChild(checkbox);
+      leftDiv.appendChild(span);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.textContent = 'Remover';
+      removeBtn.classList.add('remove');
+
+      removeBtn.addEventListener('click', () => {
+        list.removeChild(li);
+        saveItems();
+      });
+
+      li.appendChild(leftDiv);
+      li.appendChild(removeBtn);
+
+      list.appendChild(li);
+    }
+
+    input.addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') addItem();
+    });
+  </script>
+
+</body>
+</html>
+
